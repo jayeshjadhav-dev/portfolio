@@ -130,11 +130,23 @@ const App = () => {
   const navItems = ["about", "skills", "projects", "experience", "certifications", "education", "contact"];
 
   return (
-    <div style={{ fontFamily: "Inter, system-ui, -apple-system, sans-serif", backgroundColor: "#0b0f19", color: "#e2e8f0", minHeight: "100vh", margin: 0, padding: 0, overflowX: "hidden" }}>
+    <div style={{ fontFamily: "Inter, system-ui, -apple-system, sans-serif", backgroundColor: "#0b0f19", color: "#e2e8f0", minHeight: "100vh", width: "100%", margin: 0, padding: 0, overflowX: "hidden" }}>
       
-      {/* Embedded CSS for clean media query switches */}
+      {/* Global CSS Reset for HTML, Body, and Root */}
       <style>{`
-        * { box-sizing: border-box; }
+        *, *::before, *::after {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+        html, body, #root {
+          margin: 0 !important;
+          padding: 0 !important;
+          width: 100% !important;
+          max-width: 100vw !important;
+          background-color: #0b0f19 !important;
+          overflow-x: hidden !important;
+        }
         html { scroll-behavior: smooth; }
         .desktop-nav { display: flex; align-items: center; gap: 1.5rem; }
         .mobile-toggle-btn { display: none; }
@@ -155,7 +167,7 @@ const App = () => {
       `}</style>
 
       {/* Top Navbar */}
-      <nav style={{ position: "fixed", top: 0, left: 0, right: 0, backgroundColor: "rgba(11, 15, 25, 0.95)", backdropFilter: "blur(12px)", borderBottom: "1px solid #1e293b", zIndex: 1000, padding: "0.85rem 1.25rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <nav style={{ position: "fixed", top: 0, left: 0, right: 0, width: "100%", backgroundColor: "rgba(11, 15, 25, 0.95)", backdropFilter: "blur(12px)", borderBottom: "1px solid #1e293b", zIndex: 1000, padding: "0.85rem 1.5rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <a href="#" style={{ fontSize: "1.2rem", fontWeight: 800, color: "#38bdf8", textDecoration: "none", letterSpacing: "-0.025em" }}>
           Jayesh Jadhav<span style={{ color: "#818cf8" }}>.dev</span>
         </a>
@@ -194,7 +206,7 @@ const App = () => {
 
       {/* Mobile Dropdown Drawer */}
       {mobileMenuOpen && (
-        <div style={{ position: "fixed", top: "58px", left: 0, right: 0, backgroundColor: "#0b0f19", borderBottom: "1px solid #1e293b", zIndex: 999, padding: "1.25rem", display: "flex", flexDirection: "column", gap: "1rem" }}>
+        <div style={{ position: "fixed", top: "58px", left: 0, right: 0, width: "100%", backgroundColor: "#0b0f19", borderBottom: "1px solid #1e293b", zIndex: 999, padding: "1.25rem", display: "flex", flexDirection: "column", gap: "1rem" }}>
           {navItems.map((item) => (
             <a
               key={item}
@@ -216,7 +228,7 @@ const App = () => {
       )}
 
       {/* Hero Section */}
-      <section id="about" className="section-container" style={{ paddingTop: "6.5rem" }}>
+      <section id="about" className="section-container" style={{ paddingTop: "6.5rem", width: "100%" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap-reverse", gap: "2rem" }}>
           
           <div style={{ flex: "1 1 300px", minWidth: 0 }}>
@@ -264,7 +276,7 @@ const App = () => {
       </section>
 
       {/* Technical Skills */}
-      <section id="skills" style={{ backgroundColor: "#0e1526", borderTop: "1px solid #1e293b", borderBottom: "1px solid #1e293b" }}>
+      <section id="skills" style={{ backgroundColor: "#0e1526", borderTop: "1px solid #1e293b", borderBottom: "1px solid #1e293b", width: "100%" }}>
         <div className="section-container">
           <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
             <h2 style={{ fontSize: "clamp(1.5rem, 4vw, 2rem)", fontWeight: 800, color: "#f8fafc", margin: 0 }}>Technical Skillset</h2>
@@ -291,7 +303,7 @@ const App = () => {
       </section>
 
       {/* Featured Projects */}
-      <section id="projects" className="section-container">
+      <section id="projects" className="section-container" style={{ width: "100%" }}>
         <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
           <h2 style={{ fontSize: "clamp(1.5rem, 4vw, 2rem)", fontWeight: 800, color: "#f8fafc", margin: 0 }}>Production & Full-Stack Projects</h2>
           <p style={{ color: "#64748b", marginTop: "0.4rem", fontSize: "0.9rem" }}>Architected and deployed web applications</p>
@@ -337,7 +349,7 @@ const App = () => {
       </section>
 
       {/* Experience Section */}
-      <section id="experience" style={{ backgroundColor: "#0e1526", borderTop: "1px solid #1e293b", borderBottom: "1px solid #1e293b" }}>
+      <section id="experience" style={{ backgroundColor: "#0e1526", borderTop: "1px solid #1e293b", borderBottom: "1px solid #1e293b", width: "100%" }}>
         <div className="section-container" style={{ maxWidth: "850px" }}>
           <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
             <h2 style={{ fontSize: "clamp(1.5rem, 4vw, 2rem)", fontWeight: 800, color: "#f8fafc", margin: 0 }}>Professional Experience</h2>
@@ -368,7 +380,7 @@ const App = () => {
       </section>
 
       {/* Certifications Section */}
-      <section id="certifications" className="section-container">
+      <section id="certifications" className="section-container" style={{ width: "100%" }}>
         <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
           <h2 style={{ fontSize: "clamp(1.5rem, 4vw, 2rem)", fontWeight: 800, color: "#f8fafc", margin: 0 }}>Official Certifications</h2>
           <p style={{ color: "#64748b", marginTop: "0.4rem", fontSize: "0.9rem" }}>Verified technical credentials</p>
@@ -405,7 +417,7 @@ const App = () => {
       </section>
 
       {/* Education Section */}
-      <section id="education" style={{ backgroundColor: "#0e1526", borderTop: "1px solid #1e293b" }}>
+      <section id="education" style={{ backgroundColor: "#0e1526", borderTop: "1px solid #1e293b", width: "100%" }}>
         <div className="section-container" style={{ maxWidth: "850px" }}>
           <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
             <h2 style={{ fontSize: "clamp(1.5rem, 4vw, 2rem)", fontWeight: 800, color: "#f8fafc", margin: 0 }}>Education</h2>
@@ -432,7 +444,7 @@ const App = () => {
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="section-container" style={{ textAlign: "center", maxWidth: "850px" }}>
+      <section id="contact" className="section-container" style={{ textAlign: "center", maxWidth: "850px", width: "100%" }}>
         <h2 style={{ fontSize: "clamp(1.75rem, 4.5vw, 2.25rem)", fontWeight: 800, color: "#f8fafc", marginBottom: "0.4rem" }}>Let's Connect</h2>
         <p style={{ color: "#94a3b8", marginBottom: "2rem", fontSize: "0.95rem" }}>
           Open to full-time roles, software engineering positions, and collaborative technical projects.
@@ -452,7 +464,7 @@ const App = () => {
       </section>
 
       {/* Footer */}
-      <footer style={{ padding: "1.5rem", textAlign: "center", fontSize: "0.8rem", color: "#64748b", borderTop: "1px solid #1e293b", backgroundColor: "#0b0f19" }}>
+      <footer style={{ padding: "1.5rem", textAlign: "center", fontSize: "0.8rem", color: "#64748b", borderTop: "1px solid #1e293b", backgroundColor: "#0b0f19", width: "100%" }}>
         © {new Date().getFullYear()} Jayesh Jadhav. Built with React & modern web standards.
       </footer>
 
