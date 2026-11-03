@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 
 const App = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -132,7 +133,7 @@ const App = () => {
   return (
     <div style={{ fontFamily: "Inter, system-ui, -apple-system, sans-serif", backgroundColor: "#0b0f19", color: "#e2e8f0", minHeight: "100vh", width: "100%", margin: 0, padding: 0, overflowX: "hidden" }}>
       
-      {/* Global CSS Reset for HTML, Body, and Root */}
+      {/* Global CSS Reset */}
       <style>{`
         *, *::before, *::after {
           box-sizing: border-box;
@@ -467,6 +468,9 @@ const App = () => {
       <footer style={{ padding: "1.5rem", textAlign: "center", fontSize: "0.8rem", color: "#64748b", borderTop: "1px solid #1e293b", backgroundColor: "#0b0f19", width: "100%" }}>
         © {new Date().getFullYear()} Jayesh Jadhav. Built with React & modern web standards.
       </footer>
+
+      {/* Vercel Analytics Tracker */}
+      <Analytics />
 
     </div>
   );
