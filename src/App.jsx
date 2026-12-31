@@ -361,19 +361,15 @@ const App = () => {
 
   return (
     <div className="app-shell">
-      {/* Subtle Blue-Grey ambient orbs for frosted glass depth */}
-      <div className="glass-bg-orbs" aria-hidden="true">
-        <span className="orb orb-1" />
-        <span className="orb orb-2" />
-        <span className="orb orb-3" />
-      </div>
+      {/* Lightweight ambient gradient layer (no GPU-heavy blur filters) */}
+      <div className="glass-bg-orbs" aria-hidden="true" />
 
       <style>{`
         :root {
           /* Palette: Blue-grey (#96C2DB, #E5EDF1) & White (#FFFFFF) */
           --bg: #FFFFFF;
           --bg-alt: #E5EDF1;
-          --surface: rgba(255, 255, 255, 0.88);
+          --surface: rgba(255, 255, 255, 0.9);
           --surface-elevated: #FFFFFF;
           --surface-hover: #FFFFFF;
           --blue-grey: #96C2DB;
@@ -408,7 +404,7 @@ const App = () => {
           --radius-lg: 1rem;
           --radius-pill: 9999px;
 
-          --glass-blur: blur(14px) saturate(125%);
+          --glass-blur: blur(12px) saturate(120%);
           --shadow-card: 0 4px 18px rgba(20, 40, 56, 0.05), inset 0 1px 0 var(--glass-highlight);
           --shadow-card-hover: 0 10px 26px rgba(20, 40, 56, 0.09), inset 0 1px 0 var(--glass-highlight);
           --transition-fast: 160ms ease;
@@ -427,10 +423,9 @@ const App = () => {
           margin: 0 !important;
           padding: 0 !important;
           width: 100% !important;
-          max-width: 100vw !important;
+          max-width: 100% !important;
           background-color: var(--bg) !important;
           color: var(--text-secondary);
-          overflow-x: hidden !important;
         }
         body {
           font-family: Inter, system-ui, -apple-system, sans-serif;
@@ -453,43 +448,19 @@ const App = () => {
           min-height: 100vh;
           width: 100%;
           text-align: start;
-          isolation: isolate;
+          overflow-x: clip;
         }
 
-        /* Subtle Ambient Blue-Grey Orbs */
+        /* Lightweight radial gradient backdrop (prevents mobile GPU crashes) */
         .glass-bg-orbs {
           position: fixed;
           inset: 0;
           z-index: -1;
-          overflow: hidden;
           pointer-events: none;
-        }
-        .orb {
-          position: absolute;
-          border-radius: 50%;
-          filter: blur(110px);
-          opacity: 0.45;
-        }
-        .orb-1 {
-          width: 440px;
-          height: 440px;
-          top: -120px;
-          left: -100px;
-          background: radial-gradient(circle, #96C2DB 0%, transparent 70%);
-        }
-        .orb-2 {
-          width: 480px;
-          height: 480px;
-          top: 38%;
-          right: -140px;
-          background: radial-gradient(circle, #E5EDF1 0%, transparent 70%);
-        }
-        .orb-3 {
-          width: 400px;
-          height: 400px;
-          bottom: -100px;
-          left: 20%;
-          background: radial-gradient(circle, #96C2DB 0%, transparent 70%);
+          background:
+            radial-gradient(circle at 10% 10%, rgba(150, 194, 219, 0.35), transparent 45%),
+            radial-gradient(circle at 90% 45%, rgba(229, 237, 241, 0.8), transparent 50%),
+            radial-gradient(circle at 25% 90%, rgba(150, 194, 219, 0.3), transparent 45%);
         }
 
         a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, article:focus-visible {
@@ -502,9 +473,7 @@ const App = () => {
           background-color: transparent;
         }
         .section-band--alt {
-          background-color: rgba(229, 237, 241, 0.72);
-          backdrop-filter: blur(8px);
-          -webkit-backdrop-filter: blur(8px);
+          background-color: rgba(229, 237, 241, 0.78);
           border-block: 1px solid var(--border-subtle);
         }
 
@@ -552,7 +521,7 @@ const App = () => {
           inset-block-start: 0;
           inset-inline: 0;
           width: 100%;
-          background-color: rgba(255, 255, 255, 0.85);
+          background-color: rgba(255, 255, 255, 0.9);
           backdrop-filter: var(--glass-blur);
           -webkit-backdrop-filter: var(--glass-blur);
           border-block-end: 1px solid var(--border-subtle);
@@ -606,10 +575,9 @@ const App = () => {
           inset-block-start: 64px;
           inset-inline: 0;
           width: 100%;
-          background-color: rgba(255, 255, 255, 0.96);
-          backdrop-filter: var(--glass-blur);
-          -webkit-backdrop-filter: var(--glass-blur);
+          background-color: #FFFFFF;
           border-block-end: 1px solid var(--border);
+          box-shadow: 0 12px 24px rgba(20, 40, 56, 0.08);
           z-index: 999;
           padding: var(--space-4);
           display: flex;
@@ -1110,7 +1078,28 @@ const App = () => {
           background-color: var(--bg-alt);
         }
 
+        /* Mobile overrides: disable backdrop-filter to prevent flickering & blank screens */
         @media (max-width: 768px) {
+          .glass-bg-orbs {
+            display: none;
+          }
+          .card,
+          .stats-grid,
+          .navbar,
+          .mobile-drawer,
+          .filter-pill,
+          .service-card {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            background-color: #FFFFFF;
+          }
+          .section-band--alt {
+            background-color: #E5EDF1;
+          }
+          .navbar {
+            background-color: rgba(255, 255, 255, 0.98);
+          }
+
           .desktop-nav { display: none; }
           .mobile-toggle-btn { display: inline-flex; }
           .section-container { padding-block: var(--space-6); padding-inline: var(--space-4); }
