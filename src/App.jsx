@@ -293,7 +293,7 @@ const App = () => {
 
   const navItems = ['services', 'work', 'process', 'about', 'contact'];
 
-  const handleInquirySubmit = (e) => {
+  const handleInquirySubmit = async (e) => {
     e.preventDefault();
     if (formStatus.state === 'submitting') return;
 
@@ -309,22 +309,49 @@ const App = () => {
       return;
     }
 
-    setFormStatus({ state: 'submitting', message: 'Preparing your email draft...' });
+    setFormStatus({ state: 'submitting', message: 'Sending your inquiry...' });
 
     try {
-      const subject = encodeURIComponent(`Project Inquiry: ${formData.service} from ${trimmedName}`);
-      const body = encodeURIComponent(
-        `Hi Jayesh,\n\nName: ${trimmedName}\nEmail: ${trimmedEmail}\nService: ${formData.service}\n\nProject Brief:\n${trimmedMessage}\n`
-      );
-      window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-      setFormStatus({
-        state: 'success',
-        message: 'Email draft opened. If your mail app did not launch, email jayeshjadhav.dev@gmail.com directly.'
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          access_key: '01b7389b-a16c-49a8-8495-49d1f032b25c',
+          subject: `New Project Inquiry: ${formData.service} from ${trimmedName}`,
+          from_name: trimmedName,
+          name: trimmedName,
+          email: trimmedEmail,
+          service: formData.service,
+          message: trimmedMessage
+        })
       });
+
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        setFormStatus({
+          state: 'success',
+          message: 'Sent successfully! Thanks for reaching out—I will reply within 24 hours.'
+        });
+        setFormData({
+          name: '',
+          email: '',
+          service: 'Business Website',
+          message: ''
+        });
+      } else {
+        setFormStatus({
+          state: 'error',
+          message: result.message || 'Failed to send inquiry. Please try again or use WhatsApp.'
+        });
+      }
     } catch {
       setFormStatus({
         state: 'error',
-        message: 'Could not open your mail app. Please reach out directly via email or WhatsApp.'
+        message: 'Network error while sending. Please check your connection or message me on WhatsApp.'
       });
     }
   };
@@ -1653,7 +1680,7 @@ const App = () => {
                   disabled={formStatus.state === 'submitting'}
                   style={{ width: '100%' }}
                 >
-                  <span>{formStatus.state === 'submitting' ? 'Opening email...' : 'Send inquiry'}</span>
+                  <span>{formStatus.state === 'submitting' ? 'Sending...' : 'Send inquiry'}</span>
                   <Icon name="arrowRight" size={16} />
                 </button>
               </form>
