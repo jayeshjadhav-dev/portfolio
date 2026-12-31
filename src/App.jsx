@@ -177,17 +177,20 @@ const App = () => {
     {
       step: '01',
       title: 'Scope & Plan',
-      desc: 'Define goals, users, timeline, and a clear milestone breakdown.'
+      desc: 'Define goals, users, timeline, and a clear milestone breakdown.',
+      duration: '1–2 days'
     },
     {
       step: '02',
       title: 'Build & Review',
-      desc: 'Short sprints with live preview links for quick feedback.'
+      desc: 'Short sprints with live preview links for quick feedback.',
+      duration: '1–3 weeks'
     },
     {
       step: '03',
       title: 'Launch & Handover',
-      desc: 'Production deployment, domain setup, docs, and launch support.'
+      desc: 'Production deployment, domain setup, docs, and launch support.',
+      duration: '1–2 days'
     }
   ];
 
@@ -333,29 +336,64 @@ const App = () => {
     window.open(`https://wa.me/${profile.whatsapp}?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
+  const handleCardMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    e.currentTarget.style.setProperty('--mouse-x', `${x}px`);
+    e.currentTarget.style.setProperty('--mouse-y', `${y}px`);
+  };
+
+  const handleServiceSelect = (serviceTitle) => {
+    const serviceMap = {
+      'Business Websites': 'Business Website',
+      'Custom Web Apps': 'Custom Web App',
+      'Business Dashboards': 'Business Dashboard',
+      'College Capstone Projects': 'College Capstone Project'
+    };
+    const matched = serviceMap[serviceTitle] || 'Business Website';
+    setFormData((prev) => ({ ...prev, service: matched }));
+    const contactSection = document.getElementById('contact');
+    if (contactSection) {
+      contactSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="app-shell">
+      {/* Subtle Blue-Grey ambient orbs for frosted glass depth */}
+      <div className="glass-bg-orbs" aria-hidden="true">
+        <span className="orb orb-1" />
+        <span className="orb orb-2" />
+        <span className="orb orb-3" />
+      </div>
+
       <style>{`
         :root {
-          --bg: #0b0f19;
-          --bg-alt: #0e1526;
-          --surface: #131b2e;
-          --surface-elevated: #19243d;
-          --text-primary: #f8fafc;
-          --text-secondary: #cbd5e1;
-          --text-muted: #94a3b8;
-          --border: #24304f;
-          --border-subtle: #1e293b;
-          --brand: #38bdf8;
-          --brand-hover: #7dd3fc;
-          --brand-text: #0b0f19;
-          --brand-soft: rgba(56, 189, 248, 0.14);
-          --focus: #7dd3fc;
-          --success: #4ade80;
-          --success-soft: rgba(74, 222, 128, 0.12);
-          --warning: #fbbf24;
-          --error: #f87171;
-          --error-soft: rgba(248, 113, 113, 0.12);
+          /* Palette: Blue-grey (#96C2DB, #E5EDF1) & White (#FFFFFF) */
+          --bg: #FFFFFF;
+          --bg-alt: #E5EDF1;
+          --surface: rgba(255, 255, 255, 0.88);
+          --surface-elevated: #FFFFFF;
+          --surface-hover: #FFFFFF;
+          --blue-grey: #96C2DB;
+          --blue-grey-soft: #E5EDF1;
+          --blue-grey-tint: rgba(150, 194, 219, 0.25);
+          --text-primary: #142838;
+          --text-secondary: #2A4356;
+          --text-muted: #4A6579;
+          --border: rgba(150, 194, 219, 0.55);
+          --border-subtle: rgba(150, 194, 219, 0.35);
+          --glass-highlight: rgba(255, 255, 255, 0.95);
+          --brand: #142838;
+          --brand-accent: #2B6C94;
+          --brand-hover: #1E3A50;
+          --brand-text: #FFFFFF;
+          --focus: #2B6C94;
+          --success: #15803D;
+          --success-soft: rgba(21, 128, 61, 0.09);
+          --error: #B91C1C;
+          --error-soft: rgba(185, 28, 28, 0.09);
 
           --space-1: 0.25rem;
           --space-2: 0.5rem;
@@ -363,20 +401,27 @@ const App = () => {
           --space-4: 1rem;
           --space-5: 1.5rem;
           --space-6: 2rem;
-          --space-8: 4rem;
+          --space-8: 4.5rem;
 
           --radius-sm: 0.375rem;
-          --radius-md: 0.5rem;
-          --radius-lg: 0.75rem;
+          --radius-md: 0.65rem;
+          --radius-lg: 1rem;
           --radius-pill: 9999px;
 
-          --transition-fast: 150ms ease;
+          --glass-blur: blur(14px) saturate(125%);
+          --shadow-card: 0 4px 18px rgba(20, 40, 56, 0.05), inset 0 1px 0 var(--glass-highlight);
+          --shadow-card-hover: 0 10px 26px rgba(20, 40, 56, 0.09), inset 0 1px 0 var(--glass-highlight);
+          --transition-fast: 160ms ease;
         }
 
         *, *::before, *::after {
           box-sizing: border-box;
           margin: 0;
           padding: 0;
+        }
+        html {
+          font-size: 16px;
+          scroll-behavior: smooth;
         }
         html, body, #root {
           margin: 0 !important;
@@ -387,8 +432,11 @@ const App = () => {
           color: var(--text-secondary);
           overflow-x: hidden !important;
         }
-        html { scroll-behavior: smooth; }
-        body { font-family: Inter, system-ui, -apple-system, sans-serif; }
+        body {
+          font-family: Inter, system-ui, -apple-system, sans-serif;
+          font-size: 1rem;
+          line-height: 1.65;
+        }
 
         @media (prefers-reduced-motion: reduce) {
           html { scroll-behavior: auto; }
@@ -399,28 +447,67 @@ const App = () => {
         }
 
         .app-shell {
+          position: relative;
           background-color: var(--bg);
           color: var(--text-secondary);
           min-height: 100vh;
           width: 100%;
           text-align: start;
+          isolation: isolate;
         }
 
-        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+        /* Subtle Ambient Blue-Grey Orbs */
+        .glass-bg-orbs {
+          position: fixed;
+          inset: 0;
+          z-index: -1;
+          overflow: hidden;
+          pointer-events: none;
+        }
+        .orb {
+          position: absolute;
+          border-radius: 50%;
+          filter: blur(110px);
+          opacity: 0.45;
+        }
+        .orb-1 {
+          width: 440px;
+          height: 440px;
+          top: -120px;
+          left: -100px;
+          background: radial-gradient(circle, #96C2DB 0%, transparent 70%);
+        }
+        .orb-2 {
+          width: 480px;
+          height: 480px;
+          top: 38%;
+          right: -140px;
+          background: radial-gradient(circle, #E5EDF1 0%, transparent 70%);
+        }
+        .orb-3 {
+          width: 400px;
+          height: 400px;
+          bottom: -100px;
+          left: 20%;
+          background: radial-gradient(circle, #96C2DB 0%, transparent 70%);
+        }
+
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, article:focus-visible {
           outline: 2px solid var(--focus);
           outline-offset: 2px;
         }
 
         .section-band {
           width: 100%;
-          background-color: var(--bg);
+          background-color: transparent;
         }
         .section-band--alt {
-          background-color: var(--bg-alt);
+          background-color: rgba(229, 237, 241, 0.72);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
           border-block: 1px solid var(--border-subtle);
         }
 
-        /* Wider container to reduce empty space on both sides */
         .section-container {
           width: 100%;
           max-width: 1360px;
@@ -433,38 +520,41 @@ const App = () => {
         .section-header {
           text-align: start;
           margin-block-end: var(--space-6);
-          max-width: 720px;
+          max-width: 760px;
         }
         .eyebrow {
           display: inline-block;
-          color: var(--brand);
-          font-size: 0.78rem;
+          color: var(--brand-accent);
+          font-size: 0.875rem;
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.08em;
           margin-block-end: var(--space-2);
         }
         .section-title {
-          font-size: clamp(1.5rem, 3.8vw, 2.2rem);
+          font-size: clamp(1.75rem, 3.8vw, 2.4rem);
           font-weight: 800;
           color: var(--text-primary);
           line-height: 1.2;
+          letter-spacing: -0.02em;
           overflow-wrap: anywhere;
         }
         .section-desc {
           color: var(--text-muted);
           margin-block-start: var(--space-2);
-          font-size: 1rem;
-          line-height: 1.6;
+          font-size: clamp(1rem, 1.4vw, 1.125rem);
+          line-height: 1.65;
         }
 
+        /* Navbar */
         .navbar {
           position: fixed;
           inset-block-start: 0;
           inset-inline: 0;
           width: 100%;
-          background-color: rgba(11, 15, 25, 0.96);
-          backdrop-filter: blur(12px);
+          background-color: rgba(255, 255, 255, 0.85);
+          backdrop-filter: var(--glass-blur);
+          -webkit-backdrop-filter: var(--glass-blur);
           border-block-end: 1px solid var(--border-subtle);
           z-index: 1000;
           padding-block: var(--space-2);
@@ -472,16 +562,16 @@ const App = () => {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          min-height: 60px;
+          min-height: 64px;
         }
         .brand-logo {
-          font-size: 1.15rem;
+          font-size: 1.2rem;
           font-weight: 800;
           color: var(--text-primary);
           text-decoration: none;
-          letter-spacing: -0.02em;
+          letter-spacing: -0.025em;
         }
-        .brand-logo span { color: var(--brand); }
+        .brand-logo span { color: var(--brand-accent); }
         .desktop-nav {
           display: flex;
           align-items: center;
@@ -490,7 +580,7 @@ const App = () => {
         .nav-link {
           text-decoration: none;
           color: var(--text-muted);
-          font-size: 0.875rem;
+          font-size: 1rem;
           font-weight: 500;
           text-transform: capitalize;
           transition: color var(--transition-fast);
@@ -498,10 +588,10 @@ const App = () => {
           display: inline-flex;
           align-items: center;
         }
-        .nav-link:hover { color: var(--brand); }
+        .nav-link:hover { color: var(--text-primary); }
         .mobile-toggle-btn {
           display: none;
-          background: transparent;
+          background: var(--surface-elevated);
           border: 1px solid var(--border);
           color: var(--text-primary);
           border-radius: var(--radius-sm);
@@ -513,10 +603,12 @@ const App = () => {
         }
         .mobile-drawer {
           position: fixed;
-          inset-block-start: 60px;
+          inset-block-start: 64px;
           inset-inline: 0;
           width: 100%;
-          background-color: var(--bg);
+          background-color: rgba(255, 255, 255, 0.96);
+          backdrop-filter: var(--glass-blur);
+          -webkit-backdrop-filter: var(--glass-blur);
           border-block-end: 1px solid var(--border);
           z-index: 999;
           padding: var(--space-4);
@@ -525,12 +617,13 @@ const App = () => {
           gap: var(--space-2);
         }
         .mobile-drawer .nav-link {
-          font-size: 1rem;
+          font-size: 1.0625rem;
           font-weight: 600;
           color: var(--text-primary);
           border-block-end: 1px solid var(--border-subtle);
         }
 
+        /* Buttons */
         .btn-group {
           display: flex;
           gap: var(--space-3);
@@ -541,12 +634,12 @@ const App = () => {
           align-items: center;
           justify-content: center;
           gap: var(--space-2);
-          min-height: 44px;
+          min-height: 46px;
           padding-block: var(--space-3);
           padding-inline: var(--space-5);
           border-radius: var(--radius-md);
-          font-weight: 700;
-          font-size: 0.9rem;
+          font-weight: 600;
+          font-size: 1rem;
           text-decoration: none;
           cursor: pointer;
           border: 1px solid transparent;
@@ -557,6 +650,7 @@ const App = () => {
         .btn-primary {
           background-color: var(--brand);
           color: var(--brand-text);
+          box-shadow: 0 2px 10px rgba(20, 40, 56, 0.14);
         }
         .btn-primary:hover:not(:disabled) { background-color: var(--brand-hover); }
         .btn-secondary {
@@ -564,47 +658,48 @@ const App = () => {
           color: var(--text-primary);
           border-color: var(--border);
         }
-        .btn-secondary:hover:not(:disabled) { border-color: var(--brand); }
+        .btn-secondary:hover:not(:disabled) {
+          border-color: var(--brand-accent);
+          background-color: var(--blue-grey-soft);
+        }
         .btn-success {
           background-color: var(--success-soft);
           color: var(--success);
-          border-color: rgba(74, 222, 128, 0.35);
+          border-color: rgba(21, 128, 61, 0.28);
         }
         .btn-success:hover:not(:disabled) { border-color: var(--success); }
 
-        /* Service-Focused Hero */
-        .hero-copy {
-          max-width: 820px;
-        }
+        /* Hero */
+        .hero-copy { max-width: 860px; }
         .status-badge {
           display: inline-flex;
           align-items: center;
           gap: var(--space-2);
-          background-color: var(--success-soft);
-          border: 1px solid rgba(74, 222, 128, 0.35);
-          color: var(--success);
+          background-color: var(--blue-grey-soft);
+          border: 1px solid var(--blue-grey);
+          color: var(--text-primary);
           padding-block: var(--space-1);
           padding-inline: var(--space-3);
           border-radius: var(--radius-pill);
-          font-size: 0.78rem;
+          font-size: 0.875rem;
           font-weight: 600;
           margin-block-end: var(--space-4);
         }
         .hero-title {
-          font-size: clamp(2.15rem, 5.2vw, 3.6rem);
+          font-size: clamp(2.25rem, 5.2vw, 3.75rem);
           font-weight: 800;
           color: var(--text-primary);
           line-height: 1.1;
-          letter-spacing: -0.025em;
+          letter-spacing: -0.03em;
           margin-block-end: var(--space-4);
           overflow-wrap: anywhere;
         }
-        .hero-title span { color: var(--brand); }
+        .hero-title span { color: var(--brand-accent); }
         .hero-summary {
           color: var(--text-secondary);
           line-height: 1.65;
-          font-size: clamp(1rem, 2vw, 1.15rem);
-          max-width: 680px;
+          font-size: clamp(1rem, 1.8vw, 1.25rem);
+          max-width: 68ch;
           margin-block-end: var(--space-5);
         }
 
@@ -616,7 +711,10 @@ const App = () => {
           margin-block-start: var(--space-6);
           padding: var(--space-4);
           background-color: var(--surface);
-          border: 1px solid var(--border-subtle);
+          backdrop-filter: var(--glass-blur);
+          -webkit-backdrop-filter: var(--glass-blur);
+          border: 1px solid var(--border);
+          box-shadow: var(--shadow-card);
           border-radius: var(--radius-lg);
         }
         .stat-cell {
@@ -624,29 +722,95 @@ const App = () => {
           padding: var(--space-2);
         }
         .stat-value {
-          font-size: 1.45rem;
+          font-size: 1.5rem;
           font-weight: 800;
           color: var(--text-primary);
         }
         .stat-label {
-          font-size: 0.8rem;
+          font-size: 0.9rem;
           color: var(--text-muted);
           margin-block-start: var(--space-1);
         }
 
-        /* About Section */
-        .about-grid {
+        /* Minimal Connected Dot Roadmap (no cards) */
+        .process-roadmap {
+          position: relative;
           display: grid;
-          grid-template-columns: 220px 1fr;
+          grid-template-columns: repeat(3, 1fr);
           gap: var(--space-6);
+          padding-block-start: var(--space-2);
+        }
+        .process-track-line {
+          position: absolute;
+          top: 30px;
+          inset-inline: 16.6%;
+          height: 2px;
+          background-color: var(--blue-grey);
+          z-index: 0;
+        }
+        .process-step-item {
+          position: relative;
+          z-index: 1;
+          display: flex;
+          flex-direction: column;
           align-items: center;
+          text-align: center;
+          gap: var(--space-3);
+        }
+        .process-dot {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1rem;
+          font-weight: 800;
+          background-color: #FFFFFF;
+          color: var(--brand-accent);
+          border: 2px solid var(--brand-accent);
+          transition: transform 200ms ease, background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+        }
+        .process-step-item:hover .process-dot {
+          background-color: var(--brand-accent);
+          color: #FFFFFF;
+          transform: scale(1.1);
+          box-shadow: 0 0 0 8px rgba(150, 194, 219, 0.35);
+        }
+        .process-step-title {
+          font-size: 1.15rem;
+          font-weight: 700;
+          color: var(--text-primary);
+        }
+        .process-step-desc {
+          font-size: 1rem;
+          line-height: 1.6;
+          color: var(--text-secondary);
+          max-width: 34ch;
+        }
+        .process-step-time {
+          font-size: 0.875rem;
+          font-weight: 600;
+          color: var(--brand-accent);
+        }
+
+        /* About Section: Photo top-right, bio left, skills full-width below */
+        .about-top {
+          display: grid;
+          grid-template-columns: 1fr 220px;
+          gap: var(--space-6);
+          align-items: start;
+          margin-block-end: var(--space-6);
         }
         .about-img-box {
           width: 220px;
           height: 220px;
           border-radius: 50%;
-          padding: 3px;
-          background-color: var(--brand);
+          padding: 4px;
+          background-color: #FFFFFF;
+          border: 2px solid var(--blue-grey);
+          box-shadow: 0 10px 28px rgba(20, 40, 56, 0.08);
+          justify-self: end;
           flex-shrink: 0;
         }
         .about-img-box img {
@@ -654,8 +818,20 @@ const App = () => {
           height: 100%;
           border-radius: 50%;
           object-fit: cover;
-          background-color: var(--surface);
+          background-color: var(--blue-grey-soft);
           display: block;
+        }
+        .about-bio-col {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-4);
+          min-width: 0;
+        }
+        .long-form-text {
+          font-size: clamp(1rem, 1.5vw, 1.25rem);
+          line-height: 1.7;
+          color: var(--text-secondary);
+          max-width: 68ch;
         }
 
         /* Cards & Grids */
@@ -666,16 +842,99 @@ const App = () => {
         }
         .card {
           background-color: var(--surface);
-          border: 1px solid var(--border-subtle);
+          backdrop-filter: var(--glass-blur);
+          -webkit-backdrop-filter: var(--glass-blur);
+          border: 1px solid var(--border);
+          box-shadow: var(--shadow-card);
           border-radius: var(--radius-lg);
           padding: var(--space-5);
           display: flex;
           flex-direction: column;
           justify-content: space-between;
           text-align: start;
+          transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
         }
+        .card:hover {
+          border-color: var(--blue-grey);
+          background-color: var(--surface-hover);
+          box-shadow: var(--shadow-card-hover);
+        }
+
+        /* Interactive Service Cards with Cursor Spotlight */
+        .service-card {
+          position: relative;
+          overflow: hidden;
+          cursor: pointer;
+          border: 1px solid var(--border);
+          transition:
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 220ms ease,
+            box-shadow 220ms ease,
+            background-color 220ms ease;
+        }
+        .service-card::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(
+            320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+            rgba(150, 194, 219, 0.32),
+            transparent 70%
+          );
+          opacity: 0;
+          transition: opacity 220ms ease;
+          pointer-events: none;
+          z-index: 0;
+        }
+        .service-card > * {
+          position: relative;
+          z-index: 1;
+        }
+        .service-card:hover,
+        .service-card:focus-visible {
+          transform: translateY(-6px);
+          border-color: var(--brand-accent);
+          background-color: #FFFFFF;
+          box-shadow: 0 16px 34px rgba(20, 40, 56, 0.12), 0 0 0 1px rgba(150, 194, 219, 0.45);
+        }
+        .service-card:hover::before,
+        .service-card:focus-visible::before {
+          opacity: 1;
+        }
+        .service-card .icon-box {
+          transition:
+            background-color 200ms ease,
+            color 200ms ease,
+            border-color 200ms ease,
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .service-card:hover .icon-box,
+        .service-card:focus-visible .icon-box {
+          background-color: var(--brand-accent);
+          border-color: var(--brand-accent);
+          color: #FFFFFF;
+          transform: scale(1.06);
+        }
+        .service-card-cta {
+          margin-block-start: var(--space-4);
+          padding-block-start: var(--space-3);
+          border-block-start: 1px solid var(--border-subtle);
+          display: inline-flex;
+          align-items: center;
+          gap: var(--space-2);
+          font-size: 0.95rem;
+          font-weight: 700;
+          color: var(--brand-accent);
+          transition: gap 200ms ease, color 200ms ease;
+        }
+        .service-card:hover .service-card-cta,
+        .service-card:focus-visible .service-card-cta {
+          gap: var(--space-3);
+          color: var(--text-primary);
+        }
+
         .card-title {
-          font-size: 1.15rem;
+          font-size: 1.2rem;
           font-weight: 700;
           color: var(--text-primary);
           line-height: 1.3;
@@ -683,15 +942,16 @@ const App = () => {
         }
         .card-text {
           color: var(--text-secondary);
-          font-size: 0.92rem;
-          line-height: 1.6;
+          font-size: 1rem;
+          line-height: 1.65;
         }
         .icon-box {
-          width: 44px;
-          height: 44px;
+          width: 46px;
+          height: 46px;
           border-radius: var(--radius-md);
-          background-color: var(--brand-soft);
-          color: var(--brand);
+          background-color: var(--blue-grey-soft);
+          border: 1px solid var(--blue-grey);
+          color: var(--text-primary);
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -703,22 +963,22 @@ const App = () => {
           gap: var(--space-2);
         }
         .tag {
-          background-color: var(--surface-elevated);
-          border: 1px solid var(--border);
-          color: var(--text-secondary);
+          background-color: var(--blue-grey-soft);
+          border: 1px solid var(--border-subtle);
+          color: var(--text-primary);
           padding-block: var(--space-1);
           padding-inline: var(--space-2);
           border-radius: var(--radius-sm);
-          font-size: 0.78rem;
+          font-size: 0.85rem;
           font-weight: 500;
           display: inline-flex;
           align-items: center;
           gap: var(--space-1);
         }
         .tag--brand {
-          background-color: var(--brand-soft);
-          border-color: transparent;
-          color: var(--brand);
+          background-color: var(--blue-grey-tint);
+          border-color: var(--blue-grey);
+          color: var(--text-primary);
           font-weight: 600;
         }
 
@@ -729,47 +989,47 @@ const App = () => {
           margin-block-end: var(--space-5);
         }
         .filter-pill {
-          min-height: 40px;
+          min-height: 42px;
           padding-block: var(--space-2);
           padding-inline: var(--space-4);
           border-radius: var(--radius-pill);
-          font-size: 0.85rem;
+          font-size: 0.95rem;
           font-weight: 600;
           cursor: pointer;
           border: 1px solid var(--border);
           background-color: var(--surface);
-          color: var(--text-muted);
+          color: var(--text-secondary);
           transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
         }
         .filter-pill[aria-pressed="true"] {
           border-color: var(--brand);
-          background-color: var(--brand-soft);
-          color: var(--brand);
+          background-color: var(--brand);
+          color: #FFFFFF;
         }
 
         .callout {
-          background-color: var(--brand-soft);
-          border-inline-start: 3px solid var(--brand);
+          background-color: var(--blue-grey-soft);
+          border-inline-start: 4px solid var(--blue-grey);
           padding-block: var(--space-3);
           padding-inline: var(--space-4);
           border-start-end-radius: var(--radius-sm);
           border-end-end-radius: var(--radius-sm);
           color: var(--text-secondary);
-          font-size: 0.9rem;
+          font-size: 1rem;
           margin-block: var(--space-4);
         }
         .readable-list {
           padding-inline-start: var(--space-4);
           margin: 0;
           color: var(--text-secondary);
-          font-size: 0.92rem;
-          line-height: 1.6;
+          font-size: 1rem;
+          line-height: 1.65;
           text-align: start;
         }
         .readable-list li { margin-block-end: var(--space-2); }
 
         .exp-item {
-          border-inline-start: 3px solid var(--brand);
+          border-inline-start: 4px solid var(--blue-grey);
           padding-inline-start: var(--space-4);
         }
         .exp-header {
@@ -792,14 +1052,14 @@ const App = () => {
           gap: var(--space-3);
           color: var(--text-primary);
           text-decoration: none;
-          font-size: 0.92rem;
-          min-height: 36px;
+          font-size: 1rem;
+          min-height: 40px;
           overflow-wrap: anywhere;
         }
-        .contact-row:hover { color: var(--brand); }
+        .contact-row:hover { color: var(--brand-accent); }
         .form-label {
           display: block;
-          font-size: 0.82rem;
+          font-size: 0.95rem;
           font-weight: 600;
           color: var(--text-primary);
           margin-block-end: var(--space-2);
@@ -807,19 +1067,19 @@ const App = () => {
         }
         .form-input {
           width: 100%;
-          min-height: 44px;
-          background-color: var(--bg);
+          min-height: 46px;
+          background-color: #FFFFFF;
           border: 1px solid var(--border);
           color: var(--text-primary);
           padding-block: var(--space-3);
           padding-inline: var(--space-3);
           border-radius: var(--radius-md);
-          font-size: 0.92rem;
+          font-size: 1rem;
           font-family: inherit;
           text-align: start;
           transition: border-color var(--transition-fast);
         }
-        .form-input:hover { border-color: var(--text-muted); }
+        .form-input:hover { border-color: var(--brand-accent); }
         .form-input:focus { border-color: var(--focus); outline: none; }
         .form-alert {
           display: flex;
@@ -827,35 +1087,70 @@ const App = () => {
           gap: var(--space-2);
           padding: var(--space-3);
           border-radius: var(--radius-md);
-          font-size: 0.88rem;
+          font-size: 0.95rem;
           line-height: 1.5;
         }
         .form-alert--success {
           background-color: var(--success-soft);
-          border: 1px solid rgba(74, 222, 128, 0.4);
+          border: 1px solid rgba(21, 128, 61, 0.3);
           color: var(--success);
         }
         .form-alert--error {
           background-color: var(--error-soft);
-          border: 1px solid rgba(248, 113, 113, 0.4);
+          border: 1px solid rgba(185, 28, 28, 0.3);
           color: var(--error);
         }
 
         .footer {
           padding: var(--space-5);
           text-align: center;
-          font-size: 0.82rem;
+          font-size: 0.9rem;
           color: var(--text-muted);
           border-block-start: 1px solid var(--border-subtle);
-          background-color: var(--bg);
+          background-color: var(--bg-alt);
         }
 
         @media (max-width: 768px) {
           .desktop-nav { display: none; }
           .mobile-toggle-btn { display: inline-flex; }
           .section-container { padding-block: var(--space-6); padding-inline: var(--space-4); }
-          .about-grid { grid-template-columns: 1fr; text-align: start; }
-          .about-img-box { width: 160px; height: 160px; }
+
+          /* Vertical dot line on mobile */
+          .process-roadmap {
+            grid-template-columns: 1fr;
+            gap: var(--space-5);
+            padding-inline-start: var(--space-1);
+          }
+          .process-track-line {
+            top: 24px;
+            bottom: 24px;
+            inset-inline-start: 27px;
+            inset-inline-end: auto;
+            width: 2px;
+            height: auto;
+          }
+          .process-step-item {
+            flex-direction: row;
+            align-items: flex-start;
+            text-align: start;
+            gap: var(--space-4);
+          }
+          .process-dot {
+            flex-shrink: 0;
+          }
+
+          /* About section stacks cleanly on mobile */
+          .about-top {
+            grid-template-columns: 1fr;
+            gap: var(--space-4);
+          }
+          .about-img-box {
+            width: 160px;
+            height: 160px;
+            order: -1;
+            justify-self: start;
+          }
+
           .btn-group { flex-direction: column; width: 100%; }
           .btn { width: 100%; }
           .contact-grid { grid-template-columns: 1fr; }
@@ -914,7 +1209,7 @@ const App = () => {
       )}
 
       <main>
-        {/* Hero Section (Service-Focused, No Photo) */}
+        {/* Hero Section */}
         <section id="top" className="section-band">
           <div className="section-container" style={{ paddingBlockStart: '6.5rem' }}>
             <div className="hero-copy">
@@ -967,12 +1262,25 @@ const App = () => {
             <SectionHeader
               eyebrow="Services"
               title="What I build"
-              description="Focused engineering for reliability, speed, and easy maintenance."
+              description="Hover to explore or click any service to pre-fill your project inquiry."
             />
 
             <div className="grid-cards">
               {services.map((service, idx) => (
-                <article key={idx} className="card">
+                <article
+                  key={idx}
+                  role="button"
+                  tabIndex={0}
+                  className="card service-card"
+                  onMouseMove={handleCardMouseMove}
+                  onClick={() => handleServiceSelect(service.title)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleServiceSelect(service.title);
+                    }
+                  }}
+                >
                   <div>
                     <div className="icon-box">
                       <Icon name={service.icon} size={20} />
@@ -983,14 +1291,19 @@ const App = () => {
                     <p className="card-text" style={{ marginBlockEnd: 'var(--space-4)' }}>
                       {service.description}
                     </p>
+                    <div className="tag-row">
+                      {service.deliverables.map((item, dIdx) => (
+                        <span key={dIdx} className="tag">
+                          <Icon name="check" size={14} style={{ color: 'var(--brand-accent)' }} />
+                          {item}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                  <div className="tag-row">
-                    {service.deliverables.map((item, dIdx) => (
-                      <span key={dIdx} className="tag">
-                        <Icon name="check" size={12} style={{ color: 'var(--brand)' }} />
-                        {item}
-                      </span>
-                    ))}
+
+                  <div className="service-card-cta">
+                    <span>Discuss this service</span>
+                    <Icon name="arrowRight" size={16} />
                   </div>
                 </article>
               ))}
@@ -1049,7 +1362,7 @@ const App = () => {
                           <span className="tag tag--brand" style={{ marginBlockEnd: 'var(--space-2)' }}>
                             {proj.category}
                           </span>
-                          <h3 className="card-title" style={{ fontSize: 'clamp(1.2rem, 2.5vw, 1.35rem)' }}>
+                          <h3 className="card-title" style={{ fontSize: 'clamp(1.25rem, 2.5vw, 1.4rem)' }}>
                             {proj.title}
                           </h3>
                         </div>
@@ -1059,7 +1372,7 @@ const App = () => {
                             target="_blank"
                             rel="noreferrer"
                             className="contact-row"
-                            style={{ color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600 }}
+                            style={{ color: 'var(--text-muted)', fontSize: '0.95rem', fontWeight: 600 }}
                           >
                             <span>Code</span>
                             <Icon name="external" size={14} />
@@ -1069,7 +1382,7 @@ const App = () => {
                             target="_blank"
                             rel="noreferrer"
                             className="contact-row"
-                            style={{ color: 'var(--brand)', fontSize: '0.85rem', fontWeight: 700 }}
+                            style={{ color: 'var(--brand-accent)', fontSize: '0.95rem', fontWeight: 700 }}
                           >
                             <span>Live demo</span>
                             <Icon name="external" size={14} />
@@ -1106,69 +1419,77 @@ const App = () => {
           </div>
         </section>
 
-        {/* Process */}
+        {/* Process (Minimal Connected Dot Roadmap - No Cards) */}
         <section id="process" className="section-band section-band--alt">
           <div className="section-container">
             <SectionHeader
               eyebrow="Process"
               title="How we work"
-              description="Clear milestones from first call to launch."
+              description="Three clear steps from first message to launch."
             />
 
-            <div className="grid-cards">
-              {processSteps.map((item, idx) => (
-                <article key={idx} className="card">
-                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--brand)', marginBlockEnd: 'var(--space-2)' }}>
-                    {item.step}
+            <div className="process-roadmap" aria-label="Project workflow">
+              <div className="process-track-line" aria-hidden="true" />
+
+              {processSteps.map((item) => (
+                <div key={item.step} className="process-step-item">
+                  <span className="process-dot">{item.step}</span>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+                    <h3 className="process-step-title">{item.title}</h3>
+                    <p className="process-step-desc">{item.desc}</p>
+                    <span className="process-step-time">{item.duration}</span>
                   </div>
-                  <h3 className="card-title" style={{ marginBlockEnd: 'var(--space-2)' }}>
-                    {item.title}
-                  </h3>
-                  <p className="card-text">{item.desc}</p>
-                </article>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* About Me (Photo, Bio, Experience & Certifications moved here) */}
+        {/* About Me (Photo top-right, bio left, full-width details below) */}
         <section id="about" className="section-band">
           <div className="section-container">
-            <SectionHeader
-              eyebrow="About"
-              title={`About ${profile.name}`}
-              description={`${profile.title} • ${profile.location}`}
-            />
+            <div className="about-top">
+              <div className="about-bio-col">
+                <SectionHeader
+                  eyebrow="About"
+                  title={`About ${profile.name}`}
+                  description={`${profile.title} • ${profile.location}`}
+                />
+                <p className="long-form-text" style={{ marginBlockStart: 'calc(-1 * var(--space-3))' }}>
+                  {profile.bio}
+                </p>
+              </div>
 
-            <div className="about-grid" style={{ marginBlockEnd: 'var(--space-6)' }}>
               <div className="about-img-box">
                 <img src="/profile.PNG" alt={profile.name} />
               </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                <p className="card-text" style={{ fontSize: '1.02rem', maxWidth: '72ch' }}>
-                  {profile.bio}
-                </p>
-
-                <div className="grid-cards" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
-                  {skillCategories.map((group, idx) => (
-                    <div key={idx} className="card" style={{ padding: 'var(--space-4)' }}>
-                      <h3 className="card-title" style={{ color: 'var(--brand)', fontSize: '0.95rem', marginBlockEnd: 'var(--space-2)' }}>
-                        {group.title}
-                      </h3>
-                      <div className="tag-row">
-                        {group.skills.map((skill, sIdx) => (
-                          <span key={sIdx} className="tag">
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </div>
 
+            {/* Full-width Skills Grid */}
+            <div
+              className="grid-cards"
+              style={{
+                gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+                marginBlockEnd: 'var(--space-6)'
+              }}
+            >
+              {skillCategories.map((group, idx) => (
+                <div key={idx} className="card" style={{ padding: 'var(--space-4)' }}>
+                  <h3 className="card-title" style={{ color: 'var(--text-primary)', fontSize: '1rem', marginBlockEnd: 'var(--space-2)' }}>
+                    {group.title}
+                  </h3>
+                  <div className="tag-row">
+                    {group.skills.map((skill, sIdx) => (
+                      <span key={sIdx} className="tag">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Full-width Experience */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)', marginBlockEnd: 'var(--space-6)' }}>
               {experiences.map((exp, idx) => (
                 <div key={idx} className="exp-item">
@@ -1176,7 +1497,7 @@ const App = () => {
                     <h3 className="card-title">{exp.role}</h3>
                     <span className="tag tag--brand">{exp.period}</span>
                   </div>
-                  <p style={{ color: 'var(--text-secondary)', fontWeight: 600, fontSize: '0.9rem', marginBlock: 'var(--space-2)' }}>
+                  <p style={{ color: 'var(--text-secondary)', fontWeight: 600, fontSize: '1rem', marginBlock: 'var(--space-2)' }}>
                     {exp.company} • <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{exp.location}</span>
                   </p>
                   <ul className="readable-list">
@@ -1188,6 +1509,7 @@ const App = () => {
               ))}
             </div>
 
+            {/* Full-width Certifications */}
             <div className="grid-cards">
               {certifications.map((cert, idx) => (
                 <div key={idx} className="card">
@@ -1195,10 +1517,10 @@ const App = () => {
                     <span className="tag tag--brand" style={{ marginBlockEnd: 'var(--space-3)' }}>
                       {cert.badge}
                     </span>
-                    <h3 className="card-title" style={{ marginBlockEnd: 'var(--space-1)', fontSize: '1.05rem' }}>
+                    <h3 className="card-title" style={{ marginBlockEnd: 'var(--space-1)', fontSize: '1.1rem' }}>
                       {cert.name}
                     </h3>
-                    <p className="card-text" style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                    <p className="card-text" style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>
                       {cert.issuer} • {cert.year}
                     </p>
                   </div>
@@ -1208,7 +1530,7 @@ const App = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="contact-row"
-                      style={{ color: 'var(--brand)', fontSize: '0.85rem', fontWeight: 600 }}
+                      style={{ color: 'var(--brand-accent)', fontSize: '0.95rem', fontWeight: 600 }}
                     >
                       <span>Verify credential</span>
                       <Icon name="external" size={14} />
@@ -1238,15 +1560,15 @@ const App = () => {
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
                   <a href={`mailto:${profile.email}`} className="contact-row">
-                    <Icon name="mail" size={18} style={{ color: 'var(--brand)' }} />
+                    <Icon name="mail" size={18} style={{ color: 'var(--brand-accent)' }} />
                     <span>{profile.email}</span>
                   </a>
                   <a href={`tel:${profile.phone}`} className="contact-row">
-                    <Icon name="phone" size={18} style={{ color: 'var(--brand)' }} />
+                    <Icon name="phone" size={18} style={{ color: 'var(--brand-accent)' }} />
                     <span>{profile.phone}</span>
                   </a>
                   <div className="contact-row" style={{ color: 'var(--text-muted)' }}>
-                    <Icon name="pin" size={18} style={{ color: 'var(--brand)' }} />
+                    <Icon name="pin" size={18} style={{ color: 'var(--brand-accent)' }} />
                     <span>{profile.location}</span>
                   </div>
                 </div>
